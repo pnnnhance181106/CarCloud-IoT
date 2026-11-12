@@ -1,0 +1,29 @@
+name: carcloud
+
+services:
+  gateway:
+    image: thingsboard/tb-gateway:3.7-stable
+    container_name: carcloud-gateway
+    restart: unless-stopped
+
+    environment:
+      host: app.coreiot.io
+      port: "1883"
+      accessToken: "${COREIOT_GATEWAY_TOKEN}"
+
+    volumes:
+      - carcloud-gw-config:/thingsboard_gateway/config
+      - carcloud-gw-logs:/thingsboard_gateway/logs
+      - carcloud-gw-extensions:/thingsboard_gateway/extensions
+
+    networks:
+      - carcloud-net
+
+volumes:
+  carcloud-gw-config:
+  carcloud-gw-logs:
+  carcloud-gw-extensions:
+
+networks:
+  carcloud-net:
+    external: true
