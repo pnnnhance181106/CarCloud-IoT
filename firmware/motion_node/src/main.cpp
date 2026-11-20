@@ -27,11 +27,40 @@ void setupWiFi() {
     Serial.printf("\n[WiFi] Da ket noi! IP: %s\n", WiFi.localIP().toString().c_str());
 }
 
+void mqttCallback(char* topic, byte* payload, unsigned int length) {
+    char msg[length + 1];
+    memcpy(msg, payload, length);
+    msg[length] = '\0';
+    Serial.printf("[CMD] Nhan tu %s: %s\n", topic, msg);
+
+    if (strcmp(topic, TOPIC_LED_CONTROL) == 0) {
+        JsonDocument doc;
+        DeserializationError err = deserializeJson(doc, msg);
+        if (!err && doc.containsKey("state")) {
+            ledState = doc["state"].as<bool>();
+            digitalWrite(LED_PIN, ledState ? HIGH : LOW);
+            Serial.printf("[LED] Trang thai moi: %s\n", ledState ? "BAT" : "TAT");
+
+            // Gui phan hoi trang thai thuc te ve topic status cho Streamlit nhan dien
+            JsonDocument res;
+            res["device_id"] = DEVICE_ID;
+            res["led_on"] = ledState;
+            char out[128];
+            serializeJson(res, out, sizeof(out));
+            mqttClient.publish(TOPIC_LED_STATUS, out);
+            Serial.printf("[PUB] %s -> %s\n", TOPIC_LED_STATUS, out);
+        }
+    }
+}
+
 bool reconnectMQTT() {
     Serial.print("[MQTT] Dang ket noi toi Mosquitto... ");
-    // Dùng DEVICE_ID làm Client ID để tránh đụng độ trên broker
+    // Dung DEVICE_ID lam Client ID
     if (mqttClient.connect(DEVICE_ID, MQTT_USER, MQTT_PASSWORD)) {
         Serial.println("Thanh cong!");
+        // Dang ky subscribe topic dieu khien LED
+        mqttClient.subscribe(TOPIC_LED_CONTROL);
+        Serial.printf("[SUB] Da dang ky topic: %s\n", TOPIC_LED_CONTROL);
         return true;
     }
     Serial.printf("That bai (rc=%d)\n", mqttClient.state());
@@ -68,7 +97,7 @@ void setup() {
     pinMode(LED_PIN, OUTPUT);
     digitalWrite(LED_PIN, LOW);
 
-    // Khởi tạo bus I2C theo chân đã cấu hình
+    // Khoi tao bus I2C
     Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
 
     if (!mpu.begin(0x68, &Wire)) {
@@ -79,7 +108,7 @@ void setup() {
     }
     Serial.println("[MPU6050] Khoi tao thanh cong.");
 
-    // Cấu hình dải đo phù hợp cho mô hình giám sát rung động trên bàn
+    // Cau hinh dai do
     mpu.setAccelerometerRange(MPU6050_RANGE_4_G);
     mpu.setGyroRange(MPU6050_RANGE_500_DEG);
     mpu.setFilterBandwidth(MPU6050_BAND_21_HZ);
@@ -87,7 +116,7 @@ void setup() {
     setupWiFi();
 
     mqttClient.setServer(MQTT_SERVER, MQTT_PORT);
-    // Tăng kích thước buffer (mặc định 256 byte dễ bị tràn với gói JSON dài)
+    mqttClient.setCallback(mqttCallback);
     mqttClient.setBufferSize(512);
 }
 
@@ -111,7 +140,7 @@ void loop() {
     sensors_event_t a, g, temp;
     mpu.getEvent(&a, &g, &temp);
 
-    // Tính độ lớn vector gia tốc tổng hợp; khi đứng yên giá trị xấp xỉ 9.81 m/s^2
+    // Tinh do lon vector gia toc tong hop
     float accelMag = sqrt(
         a.acceleration.x * a.acceleration.x +
         a.acceleration.y * a.acceleration.y +
@@ -120,7 +149,7 @@ void loop() {
     bool isMoving = fabs(accelMag - 9.81f) > MOTION_THRESHOLD_MS2;
 
     unsigned long now = millis();
-    // Gửi định kỳ mỗi 5 giây HOẶC gửi ngay lập tức khi mới phát hiện rung/nghiêng
+    // Gui dinh ky moi 5 giay HOAC gui ngay khi co rung lac
     bool triggerImmediate = (isMoving && !lastMotionState);
     if (mqttClient.connected() && (triggerImmediate || (now - lastPublishTime >= TELEMETRY_INTERVAL_MS))) {
         lastPublishTime = now;
