@@ -2,11 +2,13 @@ import json
 import time
 import paho.mqtt.client as mqtt
 
-# Thong tin broker (lay tu config.h)
-BROKER_IP = "172.21.205.205"  # Hoac "127.0.0.1" / "localhost" neu chay ngay tren laptop nay
+from mqtt_config import load_mqtt_config
+
+# Thong tin broker (nap tu .env / bien moi truong)
+BROKER_IP = "127.0.0.1"
 PORT = 1883
 USERNAME = "carcloud"
-PASSWORD = "@Nhan1234"
+PASSWORD = None
 TOPIC_TELEMETRY = "carcloud/CAR01-MOTION/telemetry"
 
 def on_connect(client, userdata, flags, rc, properties=None):
@@ -35,13 +37,15 @@ def on_message(client, userdata, msg):
         print(f"[ERR] Loi giai ma JSON: {e}")
 
 if __name__ == "__main__":
+    BROKER_IP, PORT, USERNAME, PASSWORD = load_mqtt_config(interactive=True)
     # Khoi tao client tuong thich ca paho-mqtt v1 va v2
     try:
         client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="test_sub_client")
     except AttributeError:
         client = mqtt.Client(client_id="test_sub_client")
 
-    client.username_pw_set(USERNAME, PASSWORD)
+    if USERNAME:
+        client.username_pw_set(USERNAME, PASSWORD)
     client.on_connect = on_connect
     client.on_message = on_message
 

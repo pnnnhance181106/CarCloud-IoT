@@ -4,13 +4,15 @@ import csv
 import math
 import paho.mqtt.client as mqtt
 
+from mqtt_config import load_mqtt_config
+
 # ==========================================
-# CẤU HÌNH THU THẬP DỮ LIỆU
+# CẤU HÌNH THU THẬP DỮ LIỆU (nạp từ .env / biến môi trường)
 # ==========================================
-BROKER_IP = "127.0.0.1"  # Đổi sang 127.0.0.1 nếu chạy cùng máy
+BROKER_IP = "127.0.0.1"
 PORT = 1883
 USERNAME = "carcloud"
-PASSWORD = "@Nhan1234"
+PASSWORD = None
 TOPIC_TELEMETRY = "carcloud/CAR01-MOTION/telemetry"
 CSV_FILE = "motion_dataset.csv"
 SAMPLES_PER_RECORD = 50
@@ -68,12 +70,14 @@ def on_message(client, userdata, msg):
         print(f"[ERR] Lỗi phân tích gói tin: {e}")
 
 if __name__ == "__main__":
+    BROKER_IP, PORT, USERNAME, PASSWORD = load_mqtt_config(interactive=True)
     try:
         client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="data_collector")
     except AttributeError:
         client = mqtt.Client(client_id="data_collector")
 
-    client.username_pw_set(USERNAME, PASSWORD)
+    if USERNAME:
+        client.username_pw_set(USERNAME, PASSWORD)
     client.on_connect = on_connect
     client.on_message = on_message
 

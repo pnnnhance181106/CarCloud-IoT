@@ -10,6 +10,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from mqtt_config import load_dotenv
+
 REQUEST = "carcloud/CAR01-MOTION/rpc/request/"
 RESPONSE = "carcloud/CAR01-MOTION/rpc/response/"
 FIELDS = (
@@ -107,10 +109,11 @@ class Capture:
 
 
 def main():
+    load_dotenv()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", default=1883, type=int)
-    parser.add_argument("--user", default="carcloud")
+    parser.add_argument("--host", default=os.getenv("CARCLOUD_MQTT_HOST", "127.0.0.1"))
+    parser.add_argument("--port", default=int(os.getenv("CARCLOUD_MQTT_PORT", "1883")), type=int)
+    parser.add_argument("--user", default=os.getenv("CARCLOUD_MQTT_USER", "carcloud"))
     parser.add_argument("--timeout-ms", default=5000, type=int)
     args = parser.parse_args()
     if args.timeout_ms <= 0:

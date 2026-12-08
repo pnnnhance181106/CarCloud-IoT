@@ -1,21 +1,35 @@
 name: carcloud
 
 services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: carcloud-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+    networks:
+      - carcloud-net
+
   gateway:
     image: thingsboard/tb-gateway:3.7-stable
     container_name: carcloud-gateway
     restart: unless-stopped
-
+    depends_on:
+      - mosquitto
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       host: app.coreiot.io
       port: "1883"
       accessToken: "${COREIOT_GATEWAY_TOKEN}"
-
     volumes:
       - carcloud-gw-config:/thingsboard_gateway/config
       - carcloud-gw-logs:/thingsboard_gateway/logs
       - carcloud-gw-extensions:/thingsboard_gateway/extensions
-
     networks:
       - carcloud-net
 
@@ -26,4 +40,5 @@ volumes:
 
 networks:
   carcloud-net:
-    external: true
+    name: carcloud-net
+    driver: bridge

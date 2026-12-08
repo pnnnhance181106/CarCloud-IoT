@@ -3,13 +3,11 @@ import math
 import sqlite3
 from contextlib import closing
 from datetime import datetime
-from getpass import getpass
 from pathlib import Path
 
 import paho.mqtt.client as mqtt
 
-BROKER_IP = "127.0.0.1"
-BROKER_PORT = 1883
+from mqtt_config import load_mqtt_config
 
 MOTION_TOPIC = "carcloud/CAR01-MOTION/ai"
 CABIN_TOPIC = "tele/CAR01-CABIN/SENSOR"
@@ -175,8 +173,9 @@ def on_message(client, state, msg):
 
 
 def main():
-    username = input("MQTT username (Enter nếu broker không yêu cầu): ").strip()
-    password = getpass("MQTT password: ") if username else None
+    broker_ip, broker_port, username, password = load_mqtt_config(
+        interactive=True, prompt_user=True
+    )
 
     with closing(sqlite3.connect(DB_PATH, timeout=5)) as db:
         db.executescript(SCHEMA)
@@ -195,12 +194,12 @@ def main():
         client.on_message = on_message
 
         try:
-            client.connect(BROKER_IP, BROKER_PORT, keepalive=60)
+            client.connect(broker_ip, broker_port, keepalive=60)
             client.loop_forever()
         except KeyboardInterrupt:
             print("\n[N06] Đã dừng ghi sự kiện.")
         except OSError as error:
-            print(f"[MQTT] Không kết nối được {BROKER_IP}:{BROKER_PORT}: {error}")
+            print(f"[MQTT] Không kết nối được {broker_ip}:{broker_port}: {error}")
         finally:
             client.disconnect()
 

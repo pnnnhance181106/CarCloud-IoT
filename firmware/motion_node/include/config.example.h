@@ -12,9 +12,14 @@
 #define MQTT_PASSWORD   "MAT_KHAU_MOI_CUA_MOSQUITTO"
 
 // 3. Định danh thiết bị & Topic theo hợp đồng dữ liệu CarCloud
-#define DEVICE_ID       "CAR01-MOTION"
-#define FW_VERSION      "0.1.0"
-#define TOPIC_TELEMETRY "carcloud/CAR01-MOTION/telemetry"
+#define DEVICE_ID           "CAR01-MOTION"
+#define FW_VERSION          "0.1.0"
+#define TOPIC_TELEMETRY     "carcloud/CAR01-MOTION/telemetry"
+#define TOPIC_LED_CONTROL   "carcloud/CAR01-MOTION/control/led"
+#define TOPIC_LED_STATUS    "carcloud/CAR01-MOTION/status/led"
+#define TOPIC_AI_RESULT     "carcloud/CAR01-MOTION/ai"
+#define TOPIC_RPC_REQ       "carcloud/CAR01-MOTION/rpc/request/+"
+#define TOPIC_RPC_RESP      "carcloud/CAR01-MOTION/rpc/response"
 
 // 4. Cấu hình chân phần cứng YoloUNO (GPIO 45: NeoPixel trạng thái, GPIO 48: LED đơn trên mạch, GPIO 47: LED ngoài điều khiển từ Dashboard)
 #define I2C_SDA_PIN         11
@@ -27,10 +32,6 @@
 
 // 5. Ngưỡng phát hiện chuyển động demo (độ lệch gia tốc tổng hợp so với 1g ~ 9.81 m/s^2)
 #define MOTION_THRESHOLD_MS2  2.0f
-#define TELEMETRY_INTERVAL_MS 5000UL
-
-#define TOPIC_LED_CONTROL "carcloud/CAR01-MOTION/control/led"
-#define TOPIC_LED_STATUS  "carcloud/CAR01-MOTION/status/led"
-#define TOPIC_AI_RESULT   "carcloud/CAR01-MOTION/ai"
+#define TELEMETRY_INTERVAL_MS 1000UL
 
 #endif

@@ -4,6 +4,7 @@
 .env
 *.env
 **/config.h
+mosquitto/config/passwd
 *secret*
 *password*
 

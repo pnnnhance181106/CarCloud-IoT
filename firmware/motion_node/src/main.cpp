@@ -32,6 +32,7 @@ unsigned long statusLedDipUntil = 0;
 
 VehicleAlertLevel lastRenderedLevel = ALERT_NORMAL;
 bool hasRenderedOnce = false;
+char lastRpcRequestId[32] = "";
 
 void updateStatusLed(unsigned long now) {
     bool connected = (WiFi.status() == WL_CONNECTED) && mqttClient.connected();
@@ -127,7 +128,7 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
     if (strcmp(topic, TOPIC_LED_CONTROL) == 0) {
         JsonDocument doc;
         DeserializationError err = deserializeJson(doc, msg);
-        if (!err && doc.containsKey("state")) {
+        if (!err && !doc["state"].isNull()) {
             ledState = doc["state"].as<bool>();
             digitalWrite(REMOTE_LED_PIN, ledState ? HIGH : LOW);
             Serial.printf("[LED] Trang thai moi (GPIO %d): %s\n", REMOTE_LED_PIN, ledState ? "BAT" : "TAT");
@@ -136,7 +137,7 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
     } else if (strcmp(topic, TOPIC_AI_RESULT) == 0) {
         JsonDocument doc;
         DeserializationError err = deserializeJson(doc, msg);
-        if (!err && doc.containsKey("label")) {
+        if (!err && doc["label"].is<const char*>()) {
             const char* label = doc["label"].as<const char*>();
             aiAlertLevel = alertLevelFromLabel(label);
             lastAiMessageTime = millis();
@@ -146,14 +147,22 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
         const char* rpcPrefix = "carcloud/" DEVICE_ID "/rpc/request/";
         size_t prefixLen = strlen(rpcPrefix);
         if (strncmp(topic, rpcPrefix, prefixLen) == 0) {
-            const char* requestId = topic + prefixLen;
+            // Copy requestId truoc khi goi mqttClient.publish(), vi PubSubClient dung chung 1 buffer
+            char requestId[32];
+            strncpy(requestId, topic + prefixLen, sizeof(requestId) - 1);
+            requestId[sizeof(requestId) - 1] = '\0';
+            if (requestId[0] == '\0') {
+                return;
+            }
+
             JsonDocument doc;
             DeserializationError err = deserializeJson(doc, msg);
             if (!err) {
                 const char* method = doc["method"] | "";
                 bool isGet = (strncmp(method, "get", 3) == 0);
+                bool isDuplicate = (!isGet && strcmp(requestId, lastRpcRequestId) == 0);
 
-                if (!isGet) {
+                if (!isGet && !isDuplicate) {
                     bool updated = false;
                     if (doc["params"].is<bool>()) {
                         ledState = doc["params"].as<bool>();
@@ -161,10 +170,16 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
                     } else if (doc["params"].is<JsonObject>() && doc["params"]["state"].is<bool>()) {
                         ledState = doc["params"]["state"].as<bool>();
                         updated = true;
+                    } else if (doc["params"].is<JsonObject>() && doc["params"]["on"].is<bool>()) {
+                        ledState = doc["params"]["on"].as<bool>();
+                        updated = true;
                     } else if (doc["state"].is<bool>()) {
                         ledState = doc["state"].as<bool>();
                         updated = true;
                     }
+
+                    strncpy(lastRpcRequestId, requestId, sizeof(lastRpcRequestId) - 1);
+                    lastRpcRequestId[sizeof(lastRpcRequestId) - 1] = '\0';
 
                     if (updated) {
                         digitalWrite(REMOTE_LED_PIN, ledState ? HIGH : LOW);
@@ -172,18 +187,23 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
                                       REMOTE_LED_PIN, ledState ? "BAT" : "TAT");
                         publishLedStatus();
                     }
+                } else if (isDuplicate) {
+                    Serial.printf("[RPC] Bo qua request trung lap ID=%s\n", requestId);
                 }
 
                 char respTopic[128];
                 snprintf(respTopic, sizeof(respTopic), "%s/%s", TOPIC_RPC_RESP, requestId);
                 if (isGet) {
-                    mqttClient.publish(respTopic, ledState ? "true" : "false");
+                    const char* respVal = ledState ? "true" : "false";
+                    mqttClient.publish(respTopic, respVal);
+                    Serial.printf("[PUB] %s -> %s\n", respTopic, respVal);
                 } else {
                     JsonDocument respDoc;
                     respDoc["led_on"] = ledState;
                     char respPayload[64];
                     serializeJson(respDoc, respPayload, sizeof(respPayload));
                     mqttClient.publish(respTopic, respPayload);
+                    Serial.printf("[PUB] %s -> %s\n", respTopic, respPayload);
                 }
             }
         }
@@ -199,8 +219,8 @@ bool reconnectMQTT() {
         Serial.printf("[SUB] Da dang ky topic: %s\n", TOPIC_LED_CONTROL);
         mqttClient.subscribe(TOPIC_AI_RESULT);
         Serial.printf("[SUB] Da dang ky topic: %s\n", TOPIC_AI_RESULT);
-        mqttClient.subscribe(TOPIC_RPC_REQ);
-        Serial.printf("[SUB] Da dang ky topic: %s\n", TOPIC_RPC_REQ);
+        mqttClient.subscribe(TOPIC_RPC_REQ, 1);
+        Serial.printf("[SUB] Da dang ky topic (QoS 1): %s\n", TOPIC_RPC_REQ);
         publishLedStatus();
         return true;
     }

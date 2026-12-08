@@ -2,18 +2,19 @@ import json
 import time
 import math
 import os
-from collections import deque
 import joblib
 import pandas as pd
 import paho.mqtt.client as mqtt
 
+from mqtt_config import load_mqtt_config
+
 # ==========================================
-# CẤU HÌNH HỆ THỐNG
+# CẤU HÌNH HỆ THỐNG (nạp từ .env / biến môi trường)
 # ==========================================
-BROKER_IP = "127.0.0.1"  # Đổi sang 127.0.0.1 nếu chạy cùng máy
+BROKER_IP = "127.0.0.1"
 PORT = 1883
 USERNAME = "carcloud"
-PASSWORD = "@Nhan1234"
+PASSWORD = None
 
 TOPIC_TELEMETRY = "carcloud/CAR01-MOTION/telemetry"
 TOPIC_AI_RESULT = "carcloud/CAR01-MOTION/ai"
@@ -113,9 +114,6 @@ def on_message(client, userdata, msg):
             "time_str": current_time
         }
 
-        data = json.loads(msg.payload.decode("utf-8"))
-        print(f"[RAW] {msg.topic} -> {data}")
-
         # Publish nhãn AI lên broker
         client.publish(TOPIC_AI_RESULT, json.dumps(ai_payload))
 
@@ -131,6 +129,7 @@ if __name__ == "__main__":
     print("🚗 KHỞI ĐỘNG MODULE AI LOCAL MACHINE LEARNING (T09 - RANDOM FOREST)")
     print("=" * 65)
 
+    BROKER_IP, PORT, USERNAME, PASSWORD = load_mqtt_config(interactive=True)
     load_ml_model()
 
     try:
@@ -138,7 +137,8 @@ if __name__ == "__main__":
     except AttributeError:
         client = mqtt.Client(client_id="carcloud_ai_rf_detector")
 
-    client.username_pw_set(USERNAME, PASSWORD)
+    if USERNAME:
+        client.username_pw_set(USERNAME, PASSWORD)
     client.on_connect = on_connect
     client.on_message = on_message
 

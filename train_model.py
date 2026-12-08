@@ -52,6 +52,15 @@ print("=" * 60)
 print("\nBáo cáo chi tiết (Classification Report):")
 print(classification_report(y_test, y_pred))
 
+cm = confusion_matrix(y_test, y_pred, labels=clf.classes_)
+cm_df = pd.DataFrame(
+    cm,
+    index=[f"True:{c}" for c in clf.classes_],
+    columns=[f"Pred:{c}" for c in clf.classes_],
+)
+print("Ma trận nhầm lẫn (Confusion Matrix):")
+print(cm_df)
+
 # Lưu file mô hình .pkl
 model_bundle = {
     "model": clf,

@@ -13,6 +13,10 @@ import pandas as pd
 import paho.mqtt.client as mqtt
 import streamlit as st
 
+from mqtt_config import load_dotenv
+
+load_dotenv()
+
 BROKER_IP = os.getenv("CARCLOUD_MQTT_HOST", "127.0.0.1")
 PORT = int(os.getenv("CARCLOUD_MQTT_PORT", "1883"))
 USERNAME = os.getenv("CARCLOUD_MQTT_USER", "carcloud")
@@ -23,8 +27,8 @@ TOPIC_LED_STATUS = "carcloud/CAR01-MOTION/status/led"
 TOPIC_AI = "carcloud/CAR01-MOTION/ai"
 TOPIC_CABIN = os.getenv("CARCLOUD_CABIN_TOPIC", "tele/CAR01-CABIN/SENSOR")
 CABIN_SENSOR = os.getenv("CARCLOUD_CABIN_SENSOR")
-MOTION_MAX_AGE = float(os.getenv("CARCLOUD_MOTION_MAX_AGE", "15"))
-CABIN_MAX_AGE = float(os.getenv("CARCLOUD_CABIN_MAX_AGE", "660"))
+MOTION_MAX_AGE = float(os.getenv("CARCLOUD_MOTION_MAX_AGE", "30"))
+CABIN_MAX_AGE = float(os.getenv("CARCLOUD_CABIN_MAX_AGE", "30"))
 LED_TIMEOUT = 5
 DB_PATH = Path(__file__).resolve().with_name("events.db")
 AXES = ("ax", "ay", "az", "gx", "gy", "gz")
@@ -136,7 +140,10 @@ class MQTTManager:
                 self.received["motion"] = now
                 self.history.append({"time": pd.Timestamp(now, unit="s"), **axes})
                 if isinstance(payload.get("led_on"), bool):
-                    self.led = payload["led_on"]
+                    new_led = payload["led_on"]
+                    if self.led_deadline is None and self.led is not None and new_led != self.led:
+                        self.led_message = ""
+                    self.led = new_led
 
             elif msg.topic == TOPIC_CABIN:
                 reading = cabin_reading(payload)
@@ -150,11 +157,14 @@ class MQTTManager:
                     self.received["ai"] = now
 
             elif msg.topic == TOPIC_LED_STATUS and isinstance(payload.get("led_on"), bool):
+                prev_led = self.led
                 self.led = payload["led_on"]
                 self.expire_led_command()
                 if self.led_deadline is not None and self.led == self.led_intent:
                     self.led_deadline = None
                     self.led_message = "Motion đã xác nhận " + ("bật LED." if self.led else "tắt LED.")
+                elif self.led_deadline is None and prev_led is not None and self.led != prev_led:
+                    self.led_message = ""
 
     def expire_led_command(self):
         if self.led_deadline is not None and time.monotonic() >= self.led_deadline:

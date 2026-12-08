@@ -9,13 +9,12 @@ from collections import deque
 import pandas as pd
 import paho.mqtt.client as mqtt
 
+from mqtt_config import load_mqtt_config
+
 # ==========================================
-# CẤU HÌNH HỆ THỐNG
+# CẤU HÌNH HỆ THỐNG (bản cũ 1 node; bản chính là app_t10_B.py)
 # ==========================================
-BROKER_IP = "127.0.0.1"  # Đổi sang "127.0.0.1" nếu chạy Mosquitto trên máy này
-PORT = 1883
-USERNAME = "carcloud"   
-PASSWORD = "@Nhan1234"
+BROKER_IP, PORT, USERNAME, PASSWORD = load_mqtt_config(interactive=False)
 
 TOPIC_TELEMETRY   = "carcloud/CAR01-MOTION/telemetry"
 TOPIC_LED_CONTROL = "carcloud/CAR01-MOTION/control/led"
@@ -53,7 +52,9 @@ class MQTTManager:
         except AttributeError:
             self.client = mqtt.Client(client_id="streamlit_carcloud_full")
 
-        self.client.username_pw_set(USERNAME, PASSWORD)
+        self.connection_error = ""
+        if USERNAME:
+            self.client.username_pw_set(USERNAME, PASSWORD)
         self.client.on_connect = self.on_connect
         self.client.on_message = self.on_message
         self.client.on_disconnect = self.on_disconnect
@@ -106,10 +107,14 @@ class MQTTManager:
         self.client.publish(TOPIC_LED_CONTROL, payload)
 
     def start(self):
+        if USERNAME and not PASSWORD:
+            self.connection_error = "Chưa đặt CARCLOUD_MQTT_PASSWORD trong .env hoặc biến môi trường."
+            return
         try:
             self.client.connect(BROKER_IP, PORT, 60)
             self.client.loop_start()
         except Exception as e:
+            self.connection_error = str(e)
             print(f"[ERR] Không thể kết nối Mosquitto: {e}")
 
 @st.cache_resource
@@ -132,7 +137,8 @@ with status_col1:
     if mqtt_mgr.connected:
         st.success(f"🟢 **Trạng thái Broker**: Đã kết nối Mosquitto LAN | Cập nhật lúc: **{mqtt_mgr.last_update or 'Đang chờ...'}**")
     else:
-        st.error(f"🔴 **Trạng thái Broker**: Mất kết nối tới {BROKER_IP}:{PORT}")
+        detail = f" ({mqtt_mgr.connection_error})" if mqtt_mgr.connection_error else ""
+        st.error(f"🔴 **Trạng thái Broker**: Mất kết nối tới {BROKER_IP}:{PORT}{detail}")
 
 with status_col2:
     if st.button("🔄 Làm mới dữ liệu", use_container_width=True):
