@@ -1,0 +1,44 @@
+{"timestamp": "2026-12-04T16:34:20.186+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/8", "payload": "{\"method\":\"setIndicator\",\"params\":true}"}
+{"timestamp": "2026-12-04T16:34:20.454+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":true,\"alert_level\":\"GREEN_NORMAL\"}re\": 0.04, \"a_mag\":", "payload": "{\"led_on\":true}"}
+{"timestamp": "2026-12-04T16:34:23.246+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/9", "payload": "{\"method\":\"setIndicator\",\"params\":false}"}
+{"timestamp": "2026-12-04T16:34:23.609+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":false,\"alert_level\":\"GREEN_NORMAL\"}:0.01,\"gz\":0.02,\"m", "payload": "{\"led_on\":false}"}
+{"timestamp": "2026-12-04T16:34:24.269+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/10", "payload": "{\"method\":\"setIndicator\",\"params\":true}"}
+{"timestamp": "2026-12-04T16:34:24.531+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":true,\"alert_level\":\"GREEN_NORMAL\"}\":0.01,\"gz\":0.02,\"m", "payload": "{\"led_on\":true}"}
+{"timestamp": "2026-12-04T16:34:27.184+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/11", "payload": "{\"method\":\"setIndicator\",\"params\":false}"}
+{"timestamp": "2026-12-04T16:34:27.427+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":false,\"alert_level\":\"GREEN_NORMAL\"}:0.01,\"gz\":0.02,\"m", "payload": "{\"led_on\":false}"}
+{"timestamp": "2026-12-04T16:34:28.188+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/12", "payload": "{\"method\":\"setIndicator\",\"params\":false}"}
+{"timestamp": "2026-12-04T16:34:28.422+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":false,\"alert_level\":\"GREEN_NORMAL\"}e\": 0.04, \"a_mag\":", "payload": "{\"led_on\":false}"}
+{"timestamp": "2026-12-04T16:34:29.993+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/13", "payload": "{\"method\":\"setIndicator\",\"params\":true}"}
+{"timestamp": "2026-12-04T16:34:30.265+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":true,\"alert_level\":\"GREEN_NORMAL\"}re\": 0.04, \"a_mag\":", "payload": "{\"led_on\":true}"}
+{"timestamp": "2026-12-04T16:34:30.897+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/14", "payload": "{\"method\":\"setIndicator\",\"params\":false}"}
+{"timestamp": "2026-12-04T16:34:31.291+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":false,\"alert_level\":\"GREEN_NORMAL\"}e\": 0.04, \"a_mag\":", "payload": "{\"led_on\":false}"}
+{"timestamp": "2026-12-04T16:34:31.900+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/15", "payload": "{\"method\":\"setIndicator\",\"params\":false}"}
+{"timestamp": "2026-12-04T16:34:32.478+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":false,\"alert_level\":\"GREEN_NORMAL\"}e\": 0.04, \"a_mag\":", "payload": "{\"led_on\":false}"}
+{"timestamp": "2026-12-04T16:34:32.704+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/16", "payload": "{\"method\":\"setIndicator\",\"params\":true}"}
+{"timestamp": "2026-12-04T16:34:32.928+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":true,\"alert_level\":\"GREEN_NORMAL\"}re\": 0.04, \"a_mag\":", "payload": "{\"led_on\":true}"}
+{"timestamp": "2026-12-04T16:34:33.106+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/17", "payload": "{\"method\":\"setIndicator\",\"params\":true}"}
+{"timestamp": "2026-12-04T16:34:33.184+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":true,\"alert_level\":\"GREEN_NORMAL\"}MAL\"}re\": 0.04, \"a_", "payload": "{\"led_on\":true}"}
+{"timestamp": "2026-12-04T16:34:35.012+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/18", "payload": "{\"method\":\"setIndicator\",\"params\":false}"}
+{"timestamp": "2026-12-04T16:34:35.385+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":false,\"alert_level\":\"GREEN_NORMAL\"}e\": 0.04, \"a_mag\":", "payload": "{\"led_on\":false}"}
+{"timestamp": "2026-12-04T16:34:35.816+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/19", "payload": "{\"method\":\"setIndicator\",\"params\":true}"}
+{"timestamp": "2026-12-04T16:34:36.303+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":true,\"alert_level\":\"GREEN_NORMAL\"}re\": 0.04, \"a_mag\":", "payload": "{\"led_on\":true}"}
+{"timestamp": "2026-12-04T16:34:36.820+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/20", "payload": "{\"method\":\"setIndicator\",\"params\":false}"}
+{"timestamp": "2026-12-04T16:34:37.226+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":false,\"alert_level\":\"GREEN_NORMAL\"}e\": 0.04, \"a_mag\":", "payload": "{\"led_on\":false}"}
+{"timestamp": "2026-12-04T16:34:37.725+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/21", "payload": "{\"method\":\"setIndicator\",\"params\":false}"}
+{"timestamp": "2026-12-04T16:34:38.144+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":false,\"alert_level\":\"GREEN_NORMAL\"}e\": 0.04, \"a_mag\":", "payload": "{\"led_on\":false}"}
+{"timestamp": "2026-12-04T16:34:38.929+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/22", "payload": "{\"method\":\"setIndicator\",\"params\":true}"}
+{"timestamp": "2026-12-04T16:34:39.272+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":true,\"alert_level\":\"GREEN_NORMAL\"}re\": 0.04, \"a_mag\":", "payload": "{\"led_on\":true}"}
+{"timestamp": "2026-12-04T16:34:39.832+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/23", "payload": "{\"method\":\"setIndicator\",\"params\":true}"}
+{"timestamp": "2026-12-04T16:34:40.113+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":true,\"alert_level\":\"GREEN_NORMAL\"}re\": 0.04, \"a_mag\":", "payload": "{\"led_on\":true}"}
+{"timestamp": "2026-12-04T16:34:41.339+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/24", "payload": "{\"method\":\"setIndicator\",\"params\":false}"}
+{"timestamp": "2026-12-04T16:34:41.592+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":false,\"alert_level\":\"GREEN_NORMAL\"}e\": 0.04, \"a_mag\":", "payload": "{\"led_on\":false}"}
+{"timestamp": "2026-12-04T16:34:42.401+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/25", "payload": "{\"method\":\"setIndicator\",\"params\":true}"}
+{"timestamp": "2026-12-04T16:34:42.600+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":true,\"alert_level\":\"GREEN_NORMAL\"}re\": 0.04, \"a_mag\":", "payload": "{\"led_on\":true}"}
+{"timestamp": "2026-12-04T16:34:43.713+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/26", "payload": "{\"method\":\"setIndicator\",\"params\":false}"}
+{"timestamp": "2026-12-04T16:34:43.883+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":false,\"alert_level\":\"GREEN_NORMAL\"}:0.01,\"gz\":0.02,\"m", "payload": "{\"led_on\":false}"}
+{"timestamp": "2026-12-04T16:34:44.698+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/27", "payload": "{\"method\":\"setIndicator\",\"params\":false}"}
+{"timestamp": "2026-12-04T16:34:44.803+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":false,\"alert_level\":\"GREEN_NORMAL\"}e\": 0.04, \"a_mag\":", "payload": "{\"led_on\":false}"}
+{"timestamp": "2026-12-04T16:34:46.010+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/28", "payload": "{\"method\":\"setIndicator\",\"params\":true}"}
+{"timestamp": "2026-12-04T16:34:46.233+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":true,\"alert_level\":\"GREEN_NORMAL\"}re\": 0.04, \"a_mag\":", "payload": "{\"led_on\":true}"}
+{"timestamp": "2026-12-04T16:34:47.650+07:00", "topic": "carcloud/CAR01-MOTION/rpc/request/29", "payload": "{\"method\":\"setIndicator\",\"params\":false}"}
+{"timestamp": "2026-12-04T16:34:47.872+07:00", "topic": "carcloud/CAR01-MOTION/rpc/response/ed{\"device_id\":\"CAR01-MOTION\",\"led_on\":false,\"alert_level\":\"GREEN_NORMAL\"}\":0.01,\"gz\":0.02,\"", "payload": "{\"led_on\":false}"}

@@ -10,7 +10,7 @@ import paho.mqtt.client as mqtt
 # ==========================================
 # CẤU HÌNH HỆ THỐNG
 # ==========================================
-BROKER_IP = "172.21.205.205"  # Đổi sang 127.0.0.1 nếu chạy cùng máy
+BROKER_IP = "127.0.0.1"  # Đổi sang 127.0.0.1 nếu chạy cùng máy
 PORT = 1883
 USERNAME = "carcloud"
 PASSWORD = "@Nhan1234"
@@ -109,9 +109,12 @@ def on_message(client, userdata, msg):
             "anomaly_score": anomaly_score,
             "a_mag": a_mag,
             "model_type": "RandomForest_v1.0",
-            "timestamp": int(time.time()),
+            "timestamp": int(time.time() * 1000),
             "time_str": current_time
         }
+
+        data = json.loads(msg.payload.decode("utf-8"))
+        print(f"[RAW] {msg.topic} -> {data}")
 
         # Publish nhãn AI lên broker
         client.publish(TOPIC_AI_RESULT, json.dumps(ai_payload))

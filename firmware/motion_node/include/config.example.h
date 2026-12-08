@@ -16,13 +16,21 @@
 #define FW_VERSION      "0.1.0"
 #define TOPIC_TELEMETRY "carcloud/CAR01-MOTION/telemetry"
 
-// 4. Cấu hình chân phần cứng YoloUNO (đối chiếu lại silkscreen trên board thực tế)
-#define I2C_SDA_PIN     8
-#define I2C_SCL_PIN     7
-#define LED_PIN         4   // Chân nối LED ngoài (hoặc chân LED tích hợp trên board)
+// 4. Cấu hình chân phần cứng YoloUNO (GPIO 45: NeoPixel trạng thái, GPIO 48: LED đơn trên mạch, GPIO 47: LED ngoài điều khiển từ Dashboard)
+#define I2C_SDA_PIN         11
+#define I2C_SCL_PIN         12
+#define LED_PIN             45  // Chân LED NeoPixel tích hợp trên YoloUNO
+#define STATUS_LED_PIN      48  // Chân LED đơn trên mạch (báo kết nối & nhịp gửi dữ liệu)
+#define REMOTE_LED_PIN      47  // Chân LED ngoài (bật/tắt từ Dashboard)
+#define NEOPIXEL_COUNT      1
+#define NEOPIXEL_BRIGHTNESS 50
 
 // 5. Ngưỡng phát hiện chuyển động demo (độ lệch gia tốc tổng hợp so với 1g ~ 9.81 m/s^2)
 #define MOTION_THRESHOLD_MS2  2.0f
 #define TELEMETRY_INTERVAL_MS 5000UL
+
+#define TOPIC_LED_CONTROL "carcloud/CAR01-MOTION/control/led"
+#define TOPIC_LED_STATUS  "carcloud/CAR01-MOTION/status/led"
+#define TOPIC_AI_RESULT   "carcloud/CAR01-MOTION/ai"
 
 #endif

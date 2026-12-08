@@ -1,6 +1,10 @@
 import streamlit as st
 import json
 import time
+import sqlite3
+
+from contextlib import closing
+from pathlib import Path
 from collections import deque
 import pandas as pd
 import paho.mqtt.client as mqtt
@@ -8,9 +12,9 @@ import paho.mqtt.client as mqtt
 # ==========================================
 # CẤU HÌNH HỆ THỐNG
 # ==========================================
-BROKER_IP = "172.21.205.205"  # Đổi sang "127.0.0.1" nếu chạy Mosquitto trên máy này
+BROKER_IP = "127.0.0.1"  # Đổi sang "127.0.0.1" nếu chạy Mosquitto trên máy này
 PORT = 1883
-USERNAME = "carcloud"
+USERNAME = "carcloud"   
 PASSWORD = "@Nhan1234"
 
 TOPIC_TELEMETRY   = "carcloud/CAR01-MOTION/telemetry"
@@ -220,6 +224,62 @@ if len(mqtt_mgr.history) > 0:
         st.line_chart(df.set_index("time")[["gx", "gy", "gz"]])
 else:
     st.info("Đang chờ các gói tin telemetry đầu tiên từ YoloUNO...")
+
+#bảng lịch sử và nút tải csv 
+st.divider()
+st.subheader("📋 Lịch sử sự kiện (N06)")
+
+events_db = Path(__file__).resolve().with_name("events.db")
+
+if not events_db.is_file():
+    st.info("Chưa có events.db. Hãy chạy event_logger.py trước.")
+else:
+    try:
+        # T10 chỉ đọc. event_logger.py tiếp tục ghi sự kiện.
+        with closing(
+            sqlite3.connect(events_db.as_uri() + "?mode=ro", uri=True, timeout=5)
+        ) as conn:
+            events = pd.read_sql_query(
+                """
+                SELECT id, node, event_type, started_at, ended_at,
+                       peak_value, peak_label
+                FROM events
+                ORDER BY id DESC
+                """,
+                conn,
+            )
+    except (sqlite3.Error, pd.errors.DatabaseError) as error:
+        st.warning(f"Chưa đọc được lịch sử sự kiện: {error}")
+    else:
+        if events.empty:
+            st.info("Chưa ghi nhận sự kiện nào.")
+        else:
+            events["status"] = events["ended_at"].isna().map(
+                {True: "Đang diễn ra", False: "Đã kết thúc"}
+            )
+            events["event_type"] = events["event_type"].replace({
+                "MOTION_ALERT": "Rung bất thường",
+                "CABIN_OVERHEAT": "Cabin quá nhiệt",
+            })
+
+            history = events.rename(columns={
+                "id": "ID",
+                "node": "Node",
+                "event_type": "Sự kiện",
+                "started_at": "Bắt đầu",
+                "ended_at": "Kết thúc",
+                "peak_value": "Nhiệt độ đỉnh (°C)",
+                "peak_label": "Nhãn Motion cao nhất",
+                "status": "Trạng thái",
+            })
+
+            st.dataframe(history, hide_index=True, use_container_width=True)
+            st.download_button(
+                label="Tải lịch sử CSV",
+                data=history.to_csv(index=False).encode("utf-8-sig"),
+                file_name="carcloud_events.csv",
+                mime="text/csv",
+            )
 
 time.sleep(2)
 st.rerun()

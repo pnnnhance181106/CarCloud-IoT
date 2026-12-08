@@ -7,7 +7,7 @@ import paho.mqtt.client as mqtt
 # ==========================================
 # CẤU HÌNH THU THẬP DỮ LIỆU
 # ==========================================
-BROKER_IP = "172.21.205.205"  # Đổi sang 127.0.0.1 nếu chạy cùng máy
+BROKER_IP = "127.0.0.1"  # Đổi sang 127.0.0.1 nếu chạy cùng máy
 PORT = 1883
 USERNAME = "carcloud"
 PASSWORD = "@Nhan1234"
