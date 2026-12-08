@@ -27,7 +27,7 @@ Bài tập lớn môn **Internet of Things (IoT)** – Trường ĐH Bách khoa,
                                                                                                            (Streamlit :8501, T10 & N06)
 ```
 
-- **Các yếu tố công nghệ chính:** `T01` (DHT20 I²C trên Tasmota), `T08` (IoT Gateway cục bộ), `T09` (AI Random Forest trên Gateway), `T10` (Dashboard cục bộ Streamlit), `T11` (CoreIOT template/dashboard), `T12` (RuleChain), `T13` (Notification), `T15` (Đồng bộ Gateway CoreIOT), `N06` (Phát hiện & ghi nhận lịch sử sự kiện).
+- **Các yếu tố công nghệ chính:** `T01` (DHT20 I²C trên Tasmota), `T07` (WebServer cục bộ chạy trực tiếp trên ESP32-S3 Node 2), `T08` (IoT Gateway cục bộ), `T09` (AI Random Forest trên Gateway), `T10` (Dashboard cục bộ Streamlit), `T11` (CoreIOT template/dashboard), `T12` (RuleChain), `T13` (Notification), `T15` (Đồng bộ Gateway CoreIOT), `N06` (Phát hiện & ghi nhận lịch sử sự kiện).
 
 ---
 
@@ -156,7 +156,8 @@ cd firmware/motion_node
 pio run -e yolo_uno -t upload
 pio device monitor -b 115200
 ```
-Mở Serial Monitor kiểm tra log `[MPU6050] Khoi tao thanh cong`, `[WiFi] Da ket noi`, `[MQTT] ... Thanh cong!` và `[PUB] carcloud/CAR01-MOTION/telemetry`.
+Mở Serial Monitor kiểm tra log `[MPU6050] Khoi tao thanh cong`, `[WiFi] Da ket noi! IP: <IP_ESP32>`, `[WEB] Device WebServer (T07) san sang tai http://<IP_ESP32>/`, `[MQTT] ... Thanh cong!` và `[PUB] carcloud/CAR01-MOTION/telemetry`.
+- Truy cập `http://<IP_ESP32>/` từ trình duyệt trong cùng mạng Wi-Fi để xem thông số MPU6050 trực tiếp trên mạch và điều khiển LED ngoài (`GPIO47`) độc lập (minh chứng **T07**, tách biệt hoàn toàn với Streamlit `localhost:8501` của **T10**).
 
 ### Bước 3: Cấp nguồn Node 1 (`CAR01-CABIN` – Tasmota)
 Đảm bảo Tasmota trỏ về IP LAN của Mosquitto (cổng `1883`, tài khoản `carcloud`), topic `CAR01-CABIN`, `TelePeriod 10` (gửi `tele/CAR01-CABIN/SENSOR` mỗi 10 giây).

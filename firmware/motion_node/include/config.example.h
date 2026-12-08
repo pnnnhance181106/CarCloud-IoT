@@ -30,8 +30,9 @@
 #define NEOPIXEL_COUNT      1
 #define NEOPIXEL_BRIGHTNESS 50
 
-// 5. Ngưỡng phát hiện chuyển động demo (độ lệch gia tốc tổng hợp so với 1g ~ 9.81 m/s^2)
+// 5. Ngưỡng phát hiện chuyển động demo & WebServer cục bộ trên thiết bị (T07)
 #define MOTION_THRESHOLD_MS2  2.0f
 #define TELEMETRY_INTERVAL_MS 1000UL
+#define WEB_SERVER_PORT       80
 
 #endif
