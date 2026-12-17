@@ -1,8 +1,9 @@
 import csv
 import math
 import random
+from pathlib import Path
 
-CSV_FILE = "motion_dataset.csv"
+CSV_FILE = Path(__file__).resolve().with_name("motion_dataset.csv")
 
 def generate_samples():
     random.seed(42)

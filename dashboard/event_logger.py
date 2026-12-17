@@ -1,5 +1,6 @@
 import json
 import math
+import os
 import sqlite3
 from contextlib import closing
 from datetime import datetime
@@ -8,8 +9,22 @@ from pathlib import Path
 
 import paho.mqtt.client as mqtt
 
-BROKER_IP = "127.0.0.1"
-BROKER_PORT = 1883
+
+def _load_env_file(env_path: Path):
+    if not env_path.is_file():
+        return
+    for raw in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        os.environ.setdefault(key.strip(), val.strip().strip('"').strip("'"))
+
+
+_load_env_file(Path(__file__).resolve().parents[1] / ".env")
+
+BROKER_IP = os.getenv("CARCLOUD_MQTT_HOST", "127.0.0.1")
+BROKER_PORT = int(os.getenv("CARCLOUD_MQTT_PORT", "1883"))
 
 MOTION_TOPIC = "carcloud/CAR01-MOTION/ai"
 CABIN_TOPIC = "tele/CAR01-CABIN/SENSOR"
@@ -175,8 +190,13 @@ def on_message(client, state, msg):
 
 
 def main():
-    username = input("MQTT username (Enter nếu broker không yêu cầu): ").strip()
-    password = getpass("MQTT password: ") if username else None
+    env_password = os.getenv("CARCLOUD_MQTT_PASSWORD")
+    if env_password is not None:
+        username = os.getenv("CARCLOUD_MQTT_USER", "carcloud").strip()
+        password = env_password if username else None
+    else:
+        username = input("MQTT username (Enter nếu broker không yêu cầu): ").strip()
+        password = getpass("MQTT password: ") if username else None
 
     with closing(sqlite3.connect(DB_PATH, timeout=5)) as db:
         db.executescript(SCHEMA)

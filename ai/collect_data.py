@@ -1,18 +1,37 @@
+import getpass
 import json
+import os
 import time
 import csv
 import math
+from pathlib import Path
 import paho.mqtt.client as mqtt
+
+BASE_DIR = Path(__file__).resolve().parent
+
+
+def _load_env_file(env_path: Path):
+    if not env_path.is_file():
+        return
+    for raw in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        os.environ.setdefault(key.strip(), val.strip().strip('"').strip("'"))
+
+
+_load_env_file(BASE_DIR.parent / ".env")
 
 # ==========================================
 # CẤU HÌNH THU THẬP DỮ LIỆU
 # ==========================================
-BROKER_IP = "127.0.0.1"  # Đổi sang 127.0.0.1 nếu chạy cùng máy
-PORT = 1883
-USERNAME = "carcloud"
-PASSWORD = "@Nhan1234"
+BROKER_IP = os.getenv("CARCLOUD_MQTT_HOST", "127.0.0.1")
+PORT = int(os.getenv("CARCLOUD_MQTT_PORT", "1883"))
+USERNAME = os.getenv("CARCLOUD_MQTT_USER", "carcloud")
+PASSWORD = os.getenv("CARCLOUD_MQTT_PASSWORD")
 TOPIC_TELEMETRY = "carcloud/CAR01-MOTION/telemetry"
-CSV_FILE = "motion_dataset.csv"
+CSV_FILE = BASE_DIR / "motion_dataset.csv"
 SAMPLES_PER_RECORD = 50
 
 print("=" * 60)
@@ -73,7 +92,12 @@ if __name__ == "__main__":
     except AttributeError:
         client = mqtt.Client(client_id="data_collector")
 
-    client.username_pw_set(USERNAME, PASSWORD)
+    password = PASSWORD
+    if USERNAME and password is None:
+        password = getpass.getpass(f"Mật khẩu MQTT cho {USERNAME}: ")
+
+    if USERNAME:
+        client.username_pw_set(USERNAME, password)
     client.on_connect = on_connect
     client.on_message = on_message
 

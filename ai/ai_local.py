@@ -1,23 +1,40 @@
+import getpass
 import json
 import time
 import math
 import os
-from collections import deque
+from pathlib import Path
 import joblib
 import pandas as pd
 import paho.mqtt.client as mqtt
 
+BASE_DIR = Path(__file__).resolve().parent
+
+
+def _load_env_file(env_path: Path):
+    if not env_path.is_file():
+        return
+    for raw in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        os.environ.setdefault(key.strip(), val.strip().strip('"').strip("'"))
+
+
+_load_env_file(BASE_DIR.parent / ".env")
+
 # ==========================================
-# CẤU HÌNH HỆ THỐNG
+# CẤU HÌNH HỆ THỐNG (ĐỌC TỪ BIẾN MÔI TRƯỜNG / .env)
 # ==========================================
-BROKER_IP = "127.0.0.1"  # Đổi sang 127.0.0.1 nếu chạy cùng máy
-PORT = 1883
-USERNAME = "carcloud"
-PASSWORD = "@Nhan1234"
+BROKER_IP = os.getenv("CARCLOUD_MQTT_HOST", "127.0.0.1")
+PORT = int(os.getenv("CARCLOUD_MQTT_PORT", "1883"))
+USERNAME = os.getenv("CARCLOUD_MQTT_USER", "carcloud")
+PASSWORD = os.getenv("CARCLOUD_MQTT_PASSWORD")
 
 TOPIC_TELEMETRY = "carcloud/CAR01-MOTION/telemetry"
 TOPIC_AI_RESULT = "carcloud/CAR01-MOTION/ai"
-MODEL_FILE = "motion_ai_model.pkl"
+MODEL_FILE = BASE_DIR / "motion_ai_model.pkl"
 
 ml_bundle = None
 model = None
@@ -25,7 +42,7 @@ feature_names = ['ax', 'ay', 'az', 'gx', 'gy', 'gz', 'a_mag', 'g_mag']
 
 def load_ml_model():
     global ml_bundle, model, feature_names
-    if os.path.exists(MODEL_FILE):
+    if MODEL_FILE.is_file():
         try:
             ml_bundle = joblib.load(MODEL_FILE)
             model = ml_bundle["model"]
@@ -38,7 +55,7 @@ def load_ml_model():
             return False
     else:
         print(f"[CẢNH BÁO] Chưa tìm thấy file '{MODEL_FILE}'.")
-        print("          Hãy chạy: 'py train_model.py' để huấn luyện và xuất file .pkl!")
+        print("          Hãy chạy: 'python ai/train_model.py' để huấn luyện và xuất file .pkl!")
         return False
 
 def predict_ml(data):
@@ -113,7 +130,6 @@ def on_message(client, userdata, msg):
             "time_str": current_time
         }
 
-        data = json.loads(msg.payload.decode("utf-8"))
         print(f"[RAW] {msg.topic} -> {data}")
 
         # Publish nhãn AI lên broker
@@ -138,7 +154,12 @@ if __name__ == "__main__":
     except AttributeError:
         client = mqtt.Client(client_id="carcloud_ai_rf_detector")
 
-    client.username_pw_set(USERNAME, PASSWORD)
+    password = PASSWORD
+    if USERNAME and password is None:
+        password = getpass.getpass(f"Mật khẩu MQTT cho {USERNAME}: ")
+
+    if USERNAME:
+        client.username_pw_set(USERNAME, password)
     client.on_connect = on_connect
     client.on_message = on_message
 

@@ -1,0 +1,96 @@
+{
+  "ruleChain": {
+    "name": "CARCLOUD_MOTION_ALERT",
+    "type": "CORE",
+    "firstRuleNodeId": null,
+    "root": false,
+    "debugMode": false,
+    "configuration": null,
+    "additionalInfo": {
+      "description": ""
+    }
+  },
+  "metadata": {
+    "version": 6,
+    "firstNodeIndex": 0,
+    "nodes": [
+      {
+        "type": "org.thingsboard.rule.engine.filter.TbJsFilterNode",
+        "name": "Check_Vibration",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "JS",
+          "jsScript": "if (msg.ax === undefined || msg.ay === undefined || msg.az === undefined) {\r\n    return false;\r\n}\r\nvar total = Math.sqrt(msg.ax * msg.ax + msg.ay * msg.ay + msg.az * msg.az);\r\nreturn Math.abs(total - 9.8) > 3.0;",
+          "tbelScript": "if (msg.ax === undefined || msg.ay === undefined || msg.az === undefined) {\r\n    return false;\r\n}\r\nvar total = Math.sqrt(msg.ax * msg.ax + msg.ay * msg.ay + msg.az * msg.az);\r\nreturn Math.abs(total - 9.8) > 3.0;"
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 301,
+          "layoutY": 149
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbCreateAlarmNode",
+        "name": "Create_HIGH_VIBRATION",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "severity": "MAJOR",
+          "alarmType": "HIGH_VIBRATION",
+          "propagate": false,
+          "scriptLang": "TBEL",
+          "relationTypes": [],
+          "dynamicSeverity": false,
+          "propagateToOwner": false,
+          "propagateToTenant": false,
+          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    delete metadata.prevAlarmDetails;\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
+          "useMessageAlarmData": false,
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    metadata.remove('prevAlarmDetails');\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
+          "overwriteAlarmDetails": false
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 575,
+          "layoutY": 110
+        }
+      },
+      {
+        "type": "org.thingsboard.rule.engine.action.TbClearAlarmNode",
+        "name": "Clear_HIGH_VIBRATION",
+        "debugSettings": null,
+        "singletonMode": false,
+        "queueName": null,
+        "configurationVersion": 0,
+        "configuration": {
+          "scriptLang": "TBEL",
+          "alarmDetailsBuildJs": "var details = {};\nif (metadata.prevAlarmDetails) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    delete metadata.prevAlarmDetails;\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
+          "alarmDetailsBuildTbel": "var details = {};\nif (metadata.prevAlarmDetails != null) {\n    details = JSON.parse(metadata.prevAlarmDetails);\n    //remove prevAlarmDetails from metadata\n    metadata.remove('prevAlarmDetails');\n    //now metadata is the same as it comes IN this rule node\n}\n\n\nreturn details;",
+          "alarmType": "HIGH_VIBRATION"
+        },
+        "additionalInfo": {
+          "description": "",
+          "layoutX": 574,
+          "layoutY": 216
+        }
+      }
+    ],
+    "connections": [
+      {
+        "fromIndex": 0,
+        "toIndex": 1,
+        "type": "True"
+      },
+      {
+        "fromIndex": 0,
+        "toIndex": 2,
+        "type": "False"
+      }
+    ],
+    "ruleChainConnections": null
+  }
+}

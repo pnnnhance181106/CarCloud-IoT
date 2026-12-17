@@ -1,3 +1,4 @@
+from pathlib import Path
 import pandas as pd
 import numpy as np
 import joblib
@@ -5,8 +6,9 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import classification_report, accuracy_score, confusion_matrix
 
-CSV_FILE = "motion_dataset.csv"
-MODEL_FILE = "motion_ai_model.pkl"
+BASE_DIR = Path(__file__).resolve().parent
+CSV_FILE = BASE_DIR / "motion_dataset.csv"
+MODEL_FILE = BASE_DIR / "motion_ai_model.pkl"
 
 print("=" * 60)
 print("🤖 HUẤN LUYỆN MÔ HÌNH RANDOM FOREST - CARCLOUD (T09)")
@@ -16,7 +18,7 @@ try:
     df = pd.read_csv(CSV_FILE)
     print(f"[OK] Đã nạp tập dữ liệu: {len(df)} mẫu từ '{CSV_FILE}'")
 except FileNotFoundError:
-    print(f"[ERR] Không tìm thấy file '{CSV_FILE}'! Hãy chạy collect_data.py hoặc generate_sample_data.py trước.")
+    print(f"[ERR] Không tìm thấy file '{CSV_FILE}'! Hãy chạy ai/collect_data.py hoặc ai/generate_sample_data.py trước.")
     exit(1)
 
 # Kiểm tra phân bố các nhãn
