@@ -1,0 +1,6 @@
+﻿kiem_tra,ket_qua,chi_tiet,ms
+GET / trả về trang web,ĐẠT,"HTTP 200, 6846 byte",147
+GET /api/status x20,ĐẠT,"thành công 20/20, TB 822 ms, max 7351 ms",
+API trả đủ các trường cảm biến/trạng thái,ĐẠT,,
+Điều khiển LED qua web (10 lệnh bật/tắt),ĐẠT,"đúng 10/10, độ trễ TB 1512 ms",
+Đồng bộ trạng thái LED về MQTT (status/led),ĐẠT,nhận 10/10,

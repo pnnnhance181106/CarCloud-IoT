@@ -1,0 +1,24 @@
+Tập dữ liệu: 570 mẫu | huấn luyện 456 | kiểm tra 114
+Phân bố nhãn: ACCIDENT_IMPACT=176, NORMAL=200, WARNING_SHAKE=194
+
+[Huấn luyện lại trong bộ nhớ] Accuracy = 79.82%
+
+                 precision    recall  f1-score   support
+
+ACCIDENT_IMPACT       0.79      0.97      0.87        35
+         NORMAL       0.80      0.80      0.80        40
+  WARNING_SHAKE       0.81      0.64      0.71        39
+
+       accuracy                           0.80       114
+      macro avg       0.80      0.80      0.80       114
+   weighted avg       0.80      0.80      0.79       114
+
+Ma trận nhầm lẫn (hàng = thực tế, cột = dự đoán):
+          ACCIDENT_IMP        NORMAL  WARNING_SHAK
+ACCIDENT_           34             0             1
+NORMAL               3            32             5
+WARNING_S            6             8            25
+
+Cross-validation 5 fold: 80.88% ± 4.28% (79.8, 87.7, 75.4, 83.3, 78.1)
+File motion_ai_model.pkl hiện dùng, chấm trên cùng tập kiểm tra: 82.46%
+(Nếu dataset đã thu thêm sau khi huấn luyện .pkl, hãy chạy lại ai/train_model.py để đồng bộ.)

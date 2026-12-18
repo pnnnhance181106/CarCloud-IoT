@@ -130,4 +130,10 @@ python ai/collect_data.py        # Thu thập thêm mẫu gắn nhãn vào ai/mo
 python ai/train_model.py         # Huấn luyện lại RandomForestClassifier và xuất ai/motion_ai_model.pkl
 python tests/test_sub.py         # Kiểm tra nhận telemetry MQTT
 python tests/tc04_rpc_logger.py  # Ghi log đo độ trễ & tỉ lệ phản hồi RPC (TC04)
+python tests/tc05_alarm_logger.py   # Thời gian vượt ngưỡng → alarm (TC05)
+python tests/tc06_offline_logger.py # Phát hiện node offline (TC06)
+python tests/tc07_ai_eval.py        # Đánh giá mô hình AI (TC07)
+python tests/tc08_restart.py --target gateway --runs 3  # Restart Gateway/Broker (TC08)
+python tests/t07_web_check.py --host <IP-ESP32>         # Kiểm thử WebServer T07
 ```
+Chi tiết từng bài đo xem [tests/README.md](tests/README.md); kết quả xuất vào `tests/results/`.
